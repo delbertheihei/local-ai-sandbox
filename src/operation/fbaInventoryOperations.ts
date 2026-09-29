@@ -51,10 +51,13 @@ export const getInventorySummariesHandler: OperationHandler = async (validationR
   // Apply filter
   const filteredItems = allItems.filter(filterPredicate);
 
-  // Apply details toggle: strip inventoryDetails when details is not "true"
+  // Apply details toggle: strip inventoryDetails unless details was requested.
+  // The OpenAPI schema types `details` as boolean, so schema validation hands us a
+  // coerced boolean rather than the raw query string — accept both forms.
+  const wantsDetails = details === true || details === "true";
   const items = filteredItems.map((item) => {
     const copy = { ...item };
-    if (details !== "true") {
+    if (!wantsDetails) {
       delete copy.inventoryDetails;
     }
     return copy;

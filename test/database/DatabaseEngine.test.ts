@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { DatabaseEngine } from "../../src/database/DatabaseEngine.js";
 import { InvalidDomainError, InvalidKeyError } from "../../src/database/types.js";
-import { Api } from "../../src/database/Context.js";
+import { Api, Context } from "../../src/database/Context.js";
+import { databaseInsertionTool } from "../../src/tool/databaseInsertionTool.js";
 
 describe("DatabaseEngine", () => {
   let engine: DatabaseEngine;
@@ -42,6 +43,17 @@ describe("DatabaseEngine", () => {
       const result = engine.get(Api.CATALOG, "ASIN-1");
       expect(result).toEqual({ _key: "ASIN-1", name: "Updated", size: "large" });
       expect(result).not.toHaveProperty("color");
+    });
+
+    it("adds catalog images while preserving other fields", async () => {
+      Context.reset();
+      const contextEngine = Context.instance.engine;
+      contextEngine.put(Api.CATALOG, "ASIN-1", { asin: "ASIN-1", summaries: [{ itemName: "Widget" }] }, { silent: true });
+      const images = [{ marketplaceId: "A1", images: [{ variant: "MAIN", link: "x", height: 10, width: 10 }] }];
+
+      await databaseInsertionTool.invoke({ api: Api.CATALOG, id: "ASIN-1", entity: { images } });
+
+      expect(contextEngine.get(Api.CATALOG, "ASIN-1")).toEqual({ _key: "ASIN-1", asin: "ASIN-1", summaries: [{ itemName: "Widget" }], images });
     });
   });
 

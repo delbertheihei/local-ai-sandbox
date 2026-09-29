@@ -25,7 +25,7 @@ function resolveKey(api: Api, id: string, entity: Record<string, unknown> | unde
 export const databaseInsertionTool = tool({
   name: "database_insertion",
   description:
-    "Inserts data into the database. For listings, the entity must include 'sellerId' and 'sku'; the storage key is derived from both, so 'id' is ignored there.",
+    "Inserts data into the database. Catalog updates preserve existing fields not supplied; supplied image groups replace the matching marketplace group. For listings, the entity must include 'sellerId' and 'sku'; the storage key is derived from both, so 'id' is ignored there.",
   inputSchema: z.object({
     api: z.enum(Api),
     id: z.string(),
@@ -46,7 +46,31 @@ export const databaseInsertionTool = tool({
     // Assigned after the spread so a malformed `entity.sku` cannot override the
     // value the key was built from.
     const document = resolved.sku === undefined ? (entity ?? {}) : { ...entity, sku: resolved.sku };
-    Context.instance.engine.put(input.api, resolved.key, document);
+    const engine = Context.instance.engine;
+
+    if (input.api === Api.CATALOG) {
+      const existing = engine.get(Api.CATALOG, resolved.key);
+      const incomingImages = document.images;
+      let images = existing?.images;
+      if (Array.isArray(incomingImages)) {
+        const incomingGroups = incomingImages as { marketplaceId: string }[];
+        const marketplaceIds = new Set(incomingGroups.map((group) => group.marketplaceId));
+        const previousGroups = Array.isArray(existing?.images) ? (existing.images as { marketplaceId: string }[]) : [];
+        images = [
+          ...previousGroups.filter((group) => !marketplaceIds.has(group.marketplaceId)),
+          ...incomingGroups,
+        ];
+      }
+
+      engine.put(Api.CATALOG, resolved.key, {
+        ...existing,
+        ...document,
+        asin: resolved.key,
+        ...(images === undefined ? {} : { images }),
+      });
+    } else {
+      engine.put(input.api, resolved.key, document);
+    }
 
     return Promise.resolve("Success");
   },

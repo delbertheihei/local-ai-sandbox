@@ -30,6 +30,9 @@ export const generateData = async (request: Request, response: Response) => {
         - Listings: always include 'sellerId' and 'sku' in the entity. A SKU is
           only unique per seller, so the tool keys the listing by both. Use the
           seller ID from the prompt, or a realistic one like AMY6FKRUBY7XV.
+        - Catalog images belong in 'images', grouped by marketplaceId; each
+          image needs variant, link, height, and width. When adding images to an
+          existing ASIN, submit only the image groups being changed.
     `;
 
   try {
