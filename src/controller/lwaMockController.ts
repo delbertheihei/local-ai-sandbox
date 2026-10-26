@@ -65,9 +65,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 async function proxyAmazonToken(sellerId: string, refreshToken: string): Promise<TokenResponse> {
-  const clientId = setting("AMAZON_LWA_CLIENT_ID");
-  const clientSecret = setting("AMAZON_LWA_CLIENT_SECRET");
-  if (!clientId || !clientSecret) throw new Error("Amazon token proxy requires AMAZON_LWA_CLIENT_ID and AMAZON_LWA_CLIENT_SECRET");
+  const clientId = setting("LWA_CLIENT_ID");
+  const clientSecret = setting("LWA_CLIENT_SECRET");
+  if (!clientId || !clientSecret) throw new Error("Amazon token proxy requires LWA_CLIENT_ID and LWA_CLIENT_SECRET");
 
   const endpoint = setting("AMAZON_LWA_TOKEN_ENDPOINT", "https://api.amazon.com/auth/o2/token");
   const body = new URLSearchParams({
@@ -121,23 +121,16 @@ async function proxyAmazonToken(sellerId: string, refreshToken: string): Promise
   return { ...payload, refresh_token: payload.refresh_token ?? refreshToken, selling_partner_id: sellerId };
 }
 
-async function issueTokens(sellerId: string): Promise<TokenResponse> {
-  const configuredRefreshToken = setting("LWA_MOCK_REFRESH_TOKEN");
-  if (configuredRefreshToken) return proxyAmazonToken(sellerId, configuredRefreshToken);
-
-  const refreshToken = newValue("Atzr");
+async function issueTokens(sellerId: string, refreshToken = setting("LWA_MOCK_REFRESH_TOKEN")): Promise<TokenResponse> {
+  if (!refreshToken) throw new Error("Amazon token exchange requires LWA_MOCK_REFRESH_TOKEN");
+  const tokens = await proxyAmazonToken(sellerId, refreshToken);
   refreshTokens.set(refreshToken, sellerId);
-  return {
-    access_token: setting("LWA_MOCK_ACCESS_TOKEN") || newValue("Atza"),
-    refresh_token: refreshToken,
-    token_type: "bearer",
-    expires_in: positiveIntegerSetting("LWA_MOCK_ACCESS_TOKEN_EXPIRES_IN", 3600),
-    selling_partner_id: sellerId,
-  };
+  if (typeof tokens.refresh_token === "string") refreshTokens.set(tokens.refresh_token, sellerId);
+  return tokens;
 }
 function hasValidClientCredentials(request: Request): boolean {
-  const expectedClientId = setting("LWA_MOCK_EXPECTED_CLIENT_ID");
-  const expectedClientSecret = setting("LWA_MOCK_EXPECTED_CLIENT_SECRET");
+  const expectedClientId = setting("LWA_CLIENT_ID");
+  const expectedClientSecret = setting("LWA_CLIENT_SECRET");
   return (
     (!expectedClientId || formValue(request.body, "client_id") === expectedClientId) &&
     (!expectedClientSecret || formValue(request.body, "client_secret") === expectedClientSecret)
@@ -245,21 +238,14 @@ export const exchangeToken = async (request: Request, response: Response): Promi
     if (grantType === "refresh_token") {
       const refreshToken = formValue(request.body, "refresh_token") ?? "";
       const configuredRefreshToken = setting("LWA_MOCK_REFRESH_TOKEN");
-      if (configuredRefreshToken) {
-        if (refreshToken !== configuredRefreshToken) {
-          sendOAuthError(response, 400, "invalid_grant");
-          return;
-        }
-        response.status(200).json(await issueTokens(setting("LWA_MOCK_SELLING_PARTNER_ID", "A1MOCKSELLER")));
-        return;
-      }
-
-      const sellerId = refreshTokens.get(refreshToken);
+      const sellerId =
+        refreshTokens.get(refreshToken) ??
+        (refreshToken && refreshToken === configuredRefreshToken ? setting("LWA_MOCK_SELLING_PARTNER_ID", "A1MOCKSELLER") : undefined);
       if (!sellerId) {
         sendOAuthError(response, 400, "invalid_grant");
         return;
       }
-      response.status(200).json(await issueTokens(sellerId));
+      response.status(200).json(await issueTokens(sellerId, refreshToken));
       return;
     }
 
