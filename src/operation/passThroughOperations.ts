@@ -11,6 +11,7 @@ export type PassThroughTarget = "production" | "sandbox";
 const region = process.env.REGION && ["NA", "EU", "FE"].includes(process.env.REGION) ? process.env.REGION : "NA";
 export const PROD_BACKEND = `https://sellingpartnerapi-${region.toLowerCase()}.amazon.com`;
 const SANDBOX_BACKEND = `https://sandbox.sellingpartnerapi-${region.toLowerCase()}.amazon.com`;
+export const SANDBOX_REGION = region;
 
 /**
  * Builds the target URL for a pass-through request.
@@ -61,6 +62,7 @@ function createPassThroughHandler(target: PassThroughTarget): OperationHandler {
     const fetchOptions: RequestInit = {
       method,
       headers,
+      ...(target === "sandbox" ? { signal: AbortSignal.timeout(15_000), redirect: "error" as const } : {}),
     };
 
     if (!["GET", "HEAD", "DELETE"].includes(method.toUpperCase()) && request.body) {

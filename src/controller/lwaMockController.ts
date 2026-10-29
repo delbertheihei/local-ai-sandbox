@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Request, Response } from "express";
 import { renderAppstorePage, renderConsentPage } from "./lwaMockPages.js";
 import { logExternalRequest } from "../service/requestLogger.js";
+import { SANDBOX_REGION } from "../operation/passThroughOperations.js";
 
 interface AuthorizationCode {
   sellerId: string;
@@ -256,7 +257,7 @@ export const exchangeToken = async (request: Request, response: Response): Promi
   }
 };
 export const health = (_request: Request, response: Response): void => {
-  response.status(200).json({ status: "ok" });
+  response.status(200).json({ status: "ok", region: SANDBOX_REGION });
 };
 
 export function __resetLwaMockForTests(): void {

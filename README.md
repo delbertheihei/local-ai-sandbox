@@ -154,6 +154,45 @@ Report and Data Kiosk documents are downloaded from the generated URLs at `GET /
 
 ## Sandbox-Specific Endpoints
 
+### SQS Test tab
+
+Use **SQS Test** to send 1–1000 randomized `ORDER_CHANGE` messages directly to your AWS SQS queue, without creating local notification subscriptions or orders. Messages use the same official example as Notifications' **Prefill Sample Data**, with fresh notification IDs, timestamps, Amazon order IDs, item IDs, SKUs, quantities and status values. Seller ID and Marketplace ID can be set on the page.
+
+Configure the sending credentials on the server (restart after changes):
+
+```dotenv
+AWS_SQS_ACCESS_KEY_ID=YOUR_ACCESS_KEY_ID
+AWS_SQS_SECRET_ACCESS_KEY=YOUR_SECRET_ACCESS_KEY
+# Optional default; otherwise paste the queue URL into the page.
+AWS_SQS_QUEUE_URL=https://sqs.us-east-1.amazonaws.com/123456789012/test-queue
+```
+
+The sender uses these explicit credentials, not the default AWS credential chain. The IAM principal needs `sqs:SendMessage` permission on the target queue (and applicable KMS permissions for encrypted queues). Region is detected from the Queue URL. Standard and FIFO queues are supported; FIFO sends use group `sqs-random-test` and a unique deduplication ID for each notification. Credentials are never returned to the browser.
+
+Choose the count and Queue URL, optionally preview a message, then click **Start sending**. Preview generates JSON without sending. Actual sends generate fresh messages and run sequentially; the page shows confirmed count, progress, AWS message IDs, and the last payload. **Stop after current message** lets the current request finish, then stops. Failures stop the loop with no automatic retries; an interrupted request may already have delivered, so inspect the queue before retrying. The page must stay open while sending. A successful send means SQS accepted the message, not that a consumer processed it.
+
+Endpoints: `GET /manage/sqs-test/config` returns safe defaults and credential readiness; `POST /manage/sqs-test/preview` generates one message; `POST /manage/sqs-test/send` sends one fresh message using `{ queueUrl, sellerId?, marketplaceId? }`. The page drives the requested count.
+
+### Fulfillment Outbound (Amazon hosted sandbox)
+
+Fulfillment Outbound **2020-07-01** operations at `/fba/outbound/2020-07-01/*` are validated against the bundled official model and forwarded to `https://sandbox.sellingpartnerapi-{region}.amazon.com`, using the server's `REGION` (`NA`, `EU`, or `FE`). They are available in Seller mode. They never call the production fulfillment backend. The upstream model is sourced from [Amazon's SP-API models](https://github.com/amzn/selling-partner-api-models/blob/main/models/fulfillment-outbound-api-model/fulfillmentOutbound_2020-07-01.json).
+
+Keep the normal SP-API method, path and JSON body, replace the host with this app, and supply `x-amz-access-token` from the existing LWA token flow. For example:
+
+```http
+GET /fba/outbound/2020-07-01/fulfillmentOrders/my-test-order
+x-amz-access-token: YOUR_AMAZON_ACCESS_TOKEN
+x-amz-seller-id: YOUR_STABLE_SELLER_ID
+```
+
+`x-amz-seller-id` is an optional **local scoping header**, not an Amazon authentication credential. Without it, records use `LWA_MOCK_SELLING_PARTNER_ID` (default `A1MOCKSELLER`); this fallback is for a single sandbox account. Multi-account callers must supply their stable seller ID on every request. The app does not verify seller identity or isolate authenticated users. Snapshot keys include region, seller ID and `sellerFulfillmentOrderId`.
+
+Successful create operations store the submitted request in the `fulfillmentOutbound` DB partition, then fetch full Amazon order details. Successful get/list calls also update snapshots; update, cancel and return calls refresh order details. Lists preserve previously stored details and mark them as a detail snapshot rather than claiming the full record was refreshed. If a follow-up read fails, the original mutation response stays successful and the snapshot shows `pending` with the error. A DB/mirror failure adds `x-local-mirror-status: failed` without changing Amazon's response status or body. Reconcile these cases with a GET; do not blindly retry order creation. Sandbox upstream requests time out after 15 seconds. Network failures return 502; the remote outcome may be unknown and should also be reconciled with a GET.
+
+Open the **Fulfillment Outbound** tab to see saved order IDs, states, items, quantities, shipments/tracking, sync timestamps and full JSON. **Reload local data** reads the DB; **Refresh from Amazon** requires a token pasted into the password field and uses the record's seller scope. Tokens are never stored in snapshots or browser storage. Refresh is blocked if the server's current region differs from the saved order. **Data Viewer** also shows the new partition. Existing request-log settings still apply to credentials in API request headers; use `REQUEST_LOG_REDACT_SENSITIVE=true` when redaction is desired.
+
+`DB_MODE=persistent` and `DB_FILE_PATH=./data/sandbox.db` retain snapshots across restarts (LokiJS autosaves every four seconds). Local orders and inventory are separate from these Amazon snapshots. Clearing local data does not cancel/delete Amazon orders. Changes made directly against Amazon appear after the next query/refresh; no background sync is performed. Some operations return static sandbox data according to [Amazon's sandbox guide](https://developer-docs.amazon/sp-api/docs/fulfillment-outbound-dynamic-sandbox-guide). FBA Inventory sandbox forwarding and the 2026 API's status simulation endpoints are not part of this integration.
+
 These endpoints are not part of SP-API; they help you generate, seed, inspect, and manage sandbox data.
 
 | Method   | Path                                     | Description                                                                                                                                                       |

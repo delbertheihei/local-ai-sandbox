@@ -28,6 +28,7 @@ export interface ApiMetadataOverride {
  *    "…Return Item" -> "External Fulfillment Returns". Listings also needs a resourcePath override.
  */
 export const API_METADATA_OVERRIDES: Record<string, ApiMetadataOverride> = {
+  "fulfillmentOutbound_2020-07-01.json": { apiName: "Fulfillment Outbound", dbNamespace: "fulfillmentOutbound" },
   "listingsItems_2021-08-01.json": { apiName: "Listings", dbNamespace: "listings" },
   "catalogItems_2022-04-01.json": { apiName: "Catalog Items", dbNamespace: "catalog" },
   "productPricing_2022-05-01.json": { apiName: "Product Pricing", dbNamespace: "pricing" },
@@ -71,6 +72,7 @@ export const EXCLUDE_LIST: ExcludeListEntry[] = [
  * end state as coverage approaches full parity, at which point the exclude list is the only gate.
  */
 export const ALLOWLIST: string[] = [
+  "fulfillment-outbound-api-model",
   "orders-api-model",
   "listings-items-api-model",
   "catalog-items-api-model",

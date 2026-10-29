@@ -211,6 +211,136 @@
       "pathPrefix": "/fba/inventory/v1"
     },
     {
+      "operationId": "deliveryOffers",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/deliveryOffers",
+      "method": "post",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "getFeatures",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/features",
+      "method": "get",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "getFeatureInventory",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/features/inventory/{featureName}",
+      "method": "get",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "getFeatureSKU",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/features/inventory/{featureName}/{sellerSku}",
+      "method": "get",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "listAllFulfillmentOrders",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/fulfillmentOrders",
+      "method": "get",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "createFulfillmentOrder",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/fulfillmentOrders",
+      "method": "post",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "getFulfillmentOrder",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}",
+      "method": "get",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "updateFulfillmentOrder",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}",
+      "method": "put",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "cancelFulfillmentOrder",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}/cancel",
+      "method": "put",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "createFulfillmentReturn",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}/return",
+      "method": "put",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "getFulfillmentPreview",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/fulfillmentOrders/preview",
+      "method": "post",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "listReturnReasonCodes",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/returnReasonCodes",
+      "method": "get",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
+      "operationId": "getPackageTrackingDetails",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "path": "/fba/outbound/2020-07-01/tracking",
+      "method": "get",
+      "dbNamespace": "fulfillmentOutbound",
+      "pathPrefix": "/fba/outbound/2020-07-01"
+    },
+    {
       "operationId": "searchListingsItems",
       "apiName": "Listings",
       "apiVersion": "2021-08-01",
@@ -568,6 +698,14 @@
       "apiVersion": "v1",
       "pathPrefix": "/fba/inventory/v1",
       "dbNamespace": "inventory",
+      "resourcePath": null
+    },
+    {
+      "modelFile": "fulfillmentOutbound_2020-07-01.json",
+      "apiName": "Fulfillment Outbound",
+      "apiVersion": "2020-07-01",
+      "pathPrefix": "/fba/outbound/2020-07-01",
+      "dbNamespace": "fulfillmentOutbound",
       "resourcePath": null
     },
     {

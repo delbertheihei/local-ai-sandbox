@@ -51,7 +51,8 @@ import {
   getReportSchedulesHandler,
   getReportsHandler,
 } from "../operation/reportsOperations.js";
-import { productionPassThroughHandler, sandboxPassThroughHandler } from "../operation/passThroughOperations.js";
+import { productionPassThroughHandler } from "../operation/passThroughOperations.js";
+import { fulfillmentOutboundHandler } from "../operation/fulfillmentOutboundOperations.js";
 import { getInventorySummariesHandler } from "../operation/fbaInventoryOperations.js";
 import {
   getListingsItemHandler,
@@ -235,6 +236,9 @@ class OperationHandlerRegistry {
 
   /** Invokes each domain module's registration function to populate the handler map. */
   private registerAllHandlers(): void {
+    for (const operation of data().operations.filter((entry) => entry.apiName === "Fulfillment Outbound" && entry.apiVersion === "2020-07-01")) {
+      this.register(operation.apiName, operation.apiVersion, operation.operationId, fulfillmentOutboundHandler, ["Seller"]);
+    }
     this.register("Orders", "2026-01-01", "getOrder", getOrderHandler,  ["Seller"]);
     this.register("Orders", "2026-01-01", "searchOrders", searchOrdersHandler,  ["Seller"]);
     this.register("Orders", "v0", "confirmShipment", confirmShipmentHandler,  ["Seller"]);

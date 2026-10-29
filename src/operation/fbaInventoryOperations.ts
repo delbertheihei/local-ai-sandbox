@@ -17,7 +17,7 @@ export const getInventorySummariesHandler: OperationHandler = async (validationR
   const startDateTime = qp.startDateTime as string | undefined;
   const granularityType = qp.granularityType as string;
   const granularityId = qp.granularityId as string;
-  const details = qp.details as string | undefined;
+  const details = qp.details as string | boolean | undefined;
   const nextToken = qp.nextToken as string | undefined;
 
   // Query all items from the INVENTORY namespace

@@ -1027,6 +1027,7 @@ tabNotifications.addEventListener("click", () => {
 
 // ===== Data Viewer Tab Logic =====
 const dataViewerDomainLabels = {
+  fulfillmentOutbound: "Fulfillment Outbound (Amazon sandbox)",
   orders: "Orders",
   listings: "Listings",
   catalog: "Catalog Items",
