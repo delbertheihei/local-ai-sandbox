@@ -3,6 +3,7 @@ import { type DatabaseEngineConfig } from "./types.js";
 import { dbNamespaces } from "../registry/operationRegistry.js";
 
 export enum Api {
+  FULFILLMENT_OUTBOUND = "fulfillmentOutbound",
   LISTINGS = "listings",
   ORDERS = "orders",
   INVENTORY = "inventory",

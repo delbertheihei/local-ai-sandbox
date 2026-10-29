@@ -1,5 +1,6 @@
 import { ValidationPipeline } from "./validationTypes.js";
 import { Api } from "../database/Context.js";
+import { operationKeys } from "../registry/operationRegistry.js";
 
 /**
  * Shared marketplace ID validation rule definition for query-sourced marketplaceIds (plural).
@@ -1338,3 +1339,9 @@ export const VALIDATION_REGISTRY = new Map<string, ValidationPipeline>([
     ],
   ],
 ]);
+
+// Amazon validates business rules and remote entity existence for these proxy operations.
+// Local OpenAPI request validation still runs before this empty business-rule pipeline.
+for (const key of operationKeys().filter((key) => key.startsWith("Fulfillment Outbound:2020-07-01:"))) {
+  VALIDATION_REGISTRY.set(key, []);
+}

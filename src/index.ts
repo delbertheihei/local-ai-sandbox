@@ -8,6 +8,7 @@ import { getMarketplaceParticipations } from "./controller/customApiController.j
 import { generateData } from "./controller/dataGeneratorController.js";
 import { createOrder, updateOrder, deleteOrder } from "./controller/ordersManagementController.js";
 import { getNotificationSchemas, sendNotification } from "./controller/notificationsManagementController.js";
+import { getSqsTestConfig, previewSqsTestMessage, sendSqsTestMessage } from "./controller/sqsTestController.js";
 import { downloadReportDocument, downloadDataKioskDocument } from "./controller/spapiController.js";
 import { listScenarios, seedScenario } from "./controller/scenariosController.js";
 import {
@@ -94,6 +95,9 @@ app.delete("/manage/orders/:orderId", deleteOrder);
  */
 app.get("/manage/notifications/schemas", getNotificationSchemas);
 app.post("/manage/notifications/send", sendNotification);
+app.get("/manage/sqs-test/config", getSqsTestConfig);
+app.post("/manage/sqs-test/preview", previewSqsTestMessage);
+app.post("/manage/sqs-test/send", sendSqsTestMessage);
 
 /**
  * CUSTOM API MOCKS

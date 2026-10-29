@@ -70,6 +70,7 @@
         </svg>
         Orders
       </button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-fulfillment-outbound" id="tab-fulfillment-outbound">Fulfillment Outbound</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-notifications" id="tab-notifications">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -77,6 +78,7 @@
         </svg>
         Notifications
       </button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-sqs-test" id="tab-sqs-test">SQS Test</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-data-viewer" id="tab-data-viewer">
         <svg
           width="16"
@@ -556,6 +558,62 @@
         </div>
       </div>
 
+      <div class="tab-panel" id="tab-panel-fulfillment-outbound" role="tabpanel" aria-labelledby="tab-fulfillment-outbound">
+        <div class="content-wrapper">
+          <h2 class="hero-title">Fulfillment Outbound</h2>
+          <p>Amazon sandbox fulfillment orders saved by this app. Local snapshots update when you call the API or refresh an order.</p>
+          <div class="outbound-controls">
+            <button type="button" class="btn btn-normal" id="outbound-reload">Reload local data</button>
+            <label for="outbound-token">Amazon access token (for upstream refresh)</label>
+            <input type="password" id="outbound-token" autocomplete="off" spellcheck="false" placeholder="Paste x-amz-access-token" />
+          </div>
+          <p id="outbound-status" role="status" aria-live="polite"></p>
+          <div id="outbound-list"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-panel-sqs-test" role="tabpanel" aria-labelledby="tab-sqs-test">
+        <div class="content-wrapper">
+          <h2 class="hero-title">SQS Random Messages</h2>
+          <p>Send random ORDER_CHANGE messages using the same example as Notifications. Each message gets a new notification ID, order ID, SKU, quantity and status.</p>
+          <p id="sqs-config-status" role="status">Loading server configuration…</p>
+          <form id="sqs-test-form">
+            <div class="order-form-row">
+              <div class="order-form-field">
+                <label for="sqs-queue-url">SQS Queue URL *</label>
+                <input id="sqs-queue-url" type="url" required placeholder="https://sqs.us-east-1.amazonaws.com/123456789012/test-queue" />
+              </div>
+              <div class="order-form-field">
+                <label for="sqs-message-count">Message count (1–1000) *</label>
+                <input id="sqs-message-count" type="number" min="1" max="1000" step="1" value="10" required />
+              </div>
+            </div>
+            <div class="order-form-row">
+              <div class="order-form-field">
+                <label for="sqs-seller-id">Seller ID</label>
+                <input id="sqs-seller-id" type="text" maxlength="100" />
+              </div>
+              <div class="order-form-field">
+                <label for="sqs-marketplace-id">Marketplace ID</label>
+                <input id="sqs-marketplace-id" type="text" maxlength="100" />
+              </div>
+            </div>
+            <div class="order-form-actions">
+              <button type="button" class="btn btn-normal" id="sqs-preview-button">Generate preview</button>
+              <button type="submit" class="btn btn-primary" id="sqs-send-button" disabled>Start sending</button>
+              <button type="button" class="btn btn-normal" id="sqs-stop-button" disabled>Stop after current message</button>
+            </div>
+          </form>
+          <p id="sqs-send-status" role="status" aria-live="polite">No messages sent.</p>
+          <progress id="sqs-send-progress" max="10" value="0" aria-label="Messages sent"></progress>
+          <details open class="sqs-preview">
+            <summary>Message preview / last message sent</summary>
+            <pre id="sqs-message-preview">Click Generate preview to inspect a random message. Preview does not send anything.</pre>
+          </details>
+          <ol id="sqs-send-results" aria-label="Sent message IDs"></ol>
+        </div>
+      </div>
+
       <!-- Tab Panel: Data Viewer -->
       <div class="tab-panel" id="tab-panel-data-viewer" role="tabpanel" aria-labelledby="tab-data-viewer">
         <div class="content-wrapper">
@@ -593,5 +651,7 @@
     </footer>
 
     <script src="/app.js"></script>
+    <script src="/fulfillment-outbound.js"></script>
+    <script src="/sqs-test.js"></script>
   </body>
 </html>

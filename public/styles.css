@@ -1046,3 +1046,18 @@ body {
 #tab-panel-notifications .order-form-section {
   margin-bottom: var(--space-m);
 }
+/* Amazon Fulfillment Outbound snapshots */
+.outbound-controls, .outbound-heading { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 20px 0; }
+.outbound-controls input { min-width: 230px; padding: 9px; border: 1px solid var(--color-border-divider-default); border-radius: 6px; }
+.outbound-heading { justify-content: space-between; margin-top: 0; }
+.outbound-heading h3 { overflow-wrap: anywhere; margin: 0; }
+.outbound-card { border: 1px solid var(--color-border-divider-default); border-radius: 8px; padding: 20px; margin: 20px 0; }
+.outbound-fields { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); gap: 8px 16px; font-size: 14px; }
+.outbound-fields dt { color: var(--color-text-body-secondary); }
+.outbound-fields dd { margin: 0; overflow-wrap: anywhere; }
+.outbound-card pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 450px; overflow: auto; }
+.outbound-error { color: var(--color-text-status-error); }
+.sqs-preview { margin: 20px 0; }
+.sqs-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 380px; overflow: auto; padding: 16px; background: var(--color-background-navigation); color: #c5c8c6; }
+#sqs-send-progress { width: 100%; height: 18px; }
+#sqs-send-results { max-height: 240px; overflow: auto; overflow-wrap: anywhere; font-family: monospace; font-size: 13px; }
