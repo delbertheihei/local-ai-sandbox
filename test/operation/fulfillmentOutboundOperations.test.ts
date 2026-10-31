@@ -5,6 +5,7 @@ import { OPERATIONS_REGISTRY } from "../../src/registry/operationRegistry.js";
 import type { UnifiedValidationPass } from "../../src/validation/validationTypes.js";
 import { validateRequest } from "../../src/service/validationEngine.js";
 import { identifyApiName } from "../../src/service/apiSchemaIdentificationService.js";
+import { validateRequest as validateLegacyRequest } from "../../src/service/requestValidationService.js";
 
 const prefix = "/fba/outbound/2020-07-01";
 const fetchMock = vi.fn<typeof fetch>();
@@ -26,6 +27,38 @@ function records() {
 const details = { fulfillmentOrder: { sellerFulfillmentOrderId: "order-1", fulfillmentOrderStatus: "Received", marketplaceId: "ATVPDKIKX0DER" }, fulfillmentOrderItems: [{ sellerSku: "sku-1", quantity: 2 }], fulfillmentShipments: [] };
 
 describe("Fulfillment Outbound sandbox mirror", () => {
+  it.each(["unified", "legacy"])("%s validator preserves absent and explicit cancel bodies", async (entry) => {
+    const input = {
+      method: "PUT", path: `${prefix}/fulfillmentOrders/order-1/cancel`,
+      query: {}, headers: { "content-length": "0" },
+    } as unknown as Request;
+    const validate = entry === "unified" ? validateRequest : validateLegacyRequest;
+    expect(await validate(input)).toMatchObject(entry === "unified"
+      ? { pass: true, operationId: "cancelFulfillmentOrder" }
+      : { valid: true, operationId: "cancelFulfillmentOrder" });
+    expect(await validate({ ...input, headers: { "content-type": "application/json", "content-length": "2" }, body: {} } as Request))
+      .toMatchObject(entry === "unified" ? { pass: false, statusCode: 400 } : { valid: false, statusCode: 400 });
+  });
+
+  it("dispatches a bodyless cancel after schema validation", async () => {
+    const path = `${prefix}/fulfillmentOrders/order-1/cancel`;
+    const headers = { "x-amz-access-token": "secret-token" };
+    const input = { method: "PUT", path, originalUrl: path, query: {}, headers,
+      header: (name: string) => headers[name as keyof typeof headers],
+      get: (name: string) => headers[name as keyof typeof headers],
+    } as unknown as Request;
+    const validation = await validateRequest(input);
+    expect(validation.pass).toBe(true);
+    if (!validation.pass) throw new Error("Cancel schema validation failed");
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
+      .mockResolvedValueOnce(Response.json({ payload: details }));
+    const handler = OPERATIONS_REGISTRY.get(`Fulfillment Outbound:2020-07-01:${validation.operationId}`)!;
+    expect((await handler(validation, input)).statusCode).toBe(200);
+    expect(fetchMock.mock.calls[0][0]).toContain("/cancel");
+    expect(fetchMock.mock.calls[0][1]?.body).toBeUndefined();
+    expect(records()[0]).toMatchObject({ lastMutation: "cancelFulfillmentOrder", syncStatus: "synced" });
+  });
+
   beforeEach(() => {
     vi.stubEnv("DB_MODE", "memory");
     vi.stubEnv("REQUEST_LOG_ENABLED", "false");

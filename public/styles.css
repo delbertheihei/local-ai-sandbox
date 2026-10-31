@@ -1061,3 +1061,6 @@ body {
 .sqs-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 380px; overflow: auto; padding: 16px; background: var(--color-background-navigation); color: #c5c8c6; }
 #sqs-send-progress { width: 100%; height: 18px; }
 #sqs-send-results { max-height: 240px; overflow: auto; overflow-wrap: anywhere; font-family: monospace; font-size: 13px; }
+#tab-panel-fulfillment-flow p { margin: 12px 0; line-height: 1.6; }
+#fulfillment-flow-form { margin-top: 24px; }
+#flow-status { font-weight: 600; }

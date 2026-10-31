@@ -9,6 +9,7 @@ import { generateData } from "./controller/dataGeneratorController.js";
 import { createOrder, updateOrder, deleteOrder } from "./controller/ordersManagementController.js";
 import { getNotificationSchemas, sendNotification } from "./controller/notificationsManagementController.js";
 import { getSqsTestConfig, previewSqsTestMessage, sendSqsTestMessage } from "./controller/sqsTestController.js";
+import { inspectFulfillmentFlow, stepFulfillmentFlow } from "./controller/fulfillmentFlowController.js";
 import { downloadReportDocument, downloadDataKioskDocument } from "./controller/spapiController.js";
 import { listScenarios, seedScenario } from "./controller/scenariosController.js";
 import {
@@ -98,6 +99,8 @@ app.post("/manage/notifications/send", sendNotification);
 app.get("/manage/sqs-test/config", getSqsTestConfig);
 app.post("/manage/sqs-test/preview", previewSqsTestMessage);
 app.post("/manage/sqs-test/send", sendSqsTestMessage);
+app.post("/manage/fulfillment-flow/inspect", inspectFulfillmentFlow);
+app.post("/manage/fulfillment-flow/step", stepFulfillmentFlow);
 
 /**
  * CUSTOM API MOCKS

@@ -101,7 +101,9 @@ export function requestLogger(request: Request, response: Response, next: NextFu
       url: redactUrl(request.originalUrl),
       path: request.path,
       query: redact(parseQuery(request.originalUrl)),
-      headers: redact(request.headers),
+      headers: redact(request.path.toLowerCase().startsWith("/manage/fulfillment-flow/")
+        ? { ...request.headers, "x-amz-access-token": "[REDACTED]" }
+        : request.headers),
       body: redact(body),
       clientIp: request.ip,
       statusCode: response.statusCode,

@@ -99,7 +99,7 @@ export function previewSqsTestMessage(req: Request, res: Response): void {
   if (values) res.status(200).json(randomNotification(values));
 }
 
-function parseQueue(value: unknown): { queueUrl: string; region: string; fifo: boolean } | undefined {
+export function parseQueue(value: unknown): { queueUrl: string; region: string; fifo: boolean } | undefined {
   if (typeof value !== "string") return;
   try {
     const url = new URL(value.trim());

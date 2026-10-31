@@ -88,7 +88,7 @@ async function performSchemaValidation(request: Request): Promise<SchemaValidati
     result = openapiEnforcer.request({
       method: request.method,
       path: request.path,
-      body: Object.assign({}, request.body),
+      ...(request.body !== undefined ? { body: request.body } : {}),
       query: Object.assign({}, request.query),
       headers: Object.assign({}, request.headers),
     });
