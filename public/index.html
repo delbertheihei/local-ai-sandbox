@@ -78,6 +78,7 @@
         </svg>
         Notifications
       </button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-fba-inventory" id="tab-fba-inventory">FBA Inventory</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-sqs-test" id="tab-sqs-test">SQS Test</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-fulfillment-flow" id="tab-fulfillment-flow">订单状态轮转</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-data-viewer" id="tab-data-viewer">
@@ -573,6 +574,17 @@
         </div>
       </div>
 
+      <div class="tab-panel" id="tab-panel-fba-inventory" role="tabpanel" aria-labelledby="tab-fba-inventory">
+        <section class="content-wrapper">
+          <h2>FBA Inventory</h2>
+          <p>按 Seller 查看 FBA 库存，仅修改可售库存。保存后发送 FBA_INVENTORY_AVAILABILITY_CHANGES 通知。</p>
+          <button type="button" id="fba-refresh" class="btn btn-normal">刷新库存</button>
+          <p id="fba-status" role="status" aria-live="polite"></p>
+          <div id="fba-inventory-list"></div>
+          <h3>库存通知记录</h3><p>发送失败可重发同一通知；请按 NotificationId 去重。</p>
+          <div id="fba-notification-list"></div>
+        </section>
+      </div>
       <div class="tab-panel" id="tab-panel-sqs-test" role="tabpanel" aria-labelledby="tab-sqs-test">
         <div class="content-wrapper">
           <h2 class="hero-title">SQS Random Messages</h2>
@@ -683,5 +695,6 @@
     <script src="/fulfillment-outbound.js"></script>
     <script src="/sqs-test.js"></script>
     <script src="/fulfillment-flow.js"></script>
+    <script src="/fba-inventory.js"></script>
   </body>
 </html>

@@ -1,3 +1,4 @@
+import { inventoryForListing, writeInventory } from "../../service/fbaInventoryStore.js";
 import { DataEvent } from "../DataEvent.js";
 import { Api, Context } from "../../database/Context.js";
 
@@ -9,8 +10,14 @@ import { Api, Context } from "../../database/Context.js";
  *   - fulfilledBy "MERCHANT" → reduce listing's fulfillment_availability (channel DEFAULT)
  *   - fulfilledBy "AMAZON"   → reduce FBA inventory in the inventory partition
  */
+interface OrderStock {
+  sellerId?: string;
+  salesChannel?: { marketplaceId?: string };
+  fulfillment?: { fulfilledBy?: string };
+  orderItems?: { product?: { sellerSku?: string }; quantityOrdered?: number }[];
+}
 export function reduceInventoryOnOrderPlaced(event: DataEvent): void {
-  const order = event.entity;
+  const order = event.entity as OrderStock | undefined;
   const orderItems = order?.orderItems ?? [];
   const fulfilledBy = order?.fulfillment?.fulfilledBy;
 
@@ -23,7 +30,7 @@ export function reduceInventoryOnOrderPlaced(event: DataEvent): void {
     if (fulfilledBy === "MERCHANT") {
       reduceMfnInventory(sku, quantity);
     } else {
-      reduceFbaInventory(sku, quantity);
+      reduceFbaInventory(sku, quantity, order);
     }
   }
 }
@@ -67,9 +74,26 @@ function reduceMfnInventory(sku: string, quantity: number): void {
   }
 }
 
-function reduceFbaInventory(sku: string, quantity: number): void {
+function reduceFbaInventory(sku: string, quantity: number, order: OrderStock | undefined): void {
   const engine = Context.instance.engine;
-  const inventoryEntry = engine.get(Api.INVENTORY, sku);
+  const listings = engine.find(Api.LISTINGS, { sku });
+  const candidates = listings.filter(
+    (l) =>
+      (!order?.sellerId || l.sellerId === order.sellerId) &&
+      (!order?.salesChannel?.marketplaceId || l.marketplaceId === order.salesChannel.marketplaceId),
+  );
+  if (candidates.length > 1) return;
+  const listing = candidates[0] as Record<string, unknown> | undefined;
+  const identity =
+    typeof listing?.sellerId === "string" && typeof listing.marketplaceId === "string"
+      ? { sellerId: listing.sellerId, marketplaceId: listing.marketplaceId, sku }
+      : null;
+  const scoped = engine.find(Api.INVENTORY, { sellerSku: sku });
+  const inventoryEntry = identity
+    ? inventoryForListing(identity)
+    : !order?.sellerId && listings.length === 0 && scoped.length === 1 && !scoped[0].sellerId
+      ? engine.get(Api.INVENTORY, sku)
+      : null;
   if (!inventoryEntry) return;
 
   if (inventoryEntry.totalQuantity !== undefined) {
@@ -79,6 +103,12 @@ function reduceFbaInventory(sku: string, quantity: number): void {
     inventoryEntry.fulfillableQuantity = Math.max(0, (inventoryEntry.fulfillableQuantity as number) - quantity);
   }
 
-  engine.put(Api.INVENTORY, sku, inventoryEntry, { silent: true });
-  console.info(`[Trigger] Reduced FBA inventory for SKU ${sku} by ${quantity}`);
+  inventoryEntry.inventoryDetails = {
+    ...((inventoryEntry.inventoryDetails ?? {}) as Record<string, unknown>),
+    fulfillableQuantity: inventoryEntry.fulfillableQuantity,
+  };
+  inventoryEntry.lastUpdatedTime = new Date().toISOString();
+  if (identity) writeInventory(identity, inventoryEntry);
+  else engine.put(Api.INVENTORY, sku, inventoryEntry, { silent: true });
+  console.info(`[Trigger] Reduced FBA inventory for SKU ${sku} by ${String(quantity)}`);
 }
