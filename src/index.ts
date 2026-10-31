@@ -1,3 +1,4 @@
+import { getFbaInventory, saveFbaInventory, retryFbaNotification } from "./controller/fbaInventoryManagementController.js";
 import express, { Request, Response } from "express";
 import { configureLogging } from "@strands-agents/sdk";
 import { Context, Api } from "./database/Context.js";
@@ -94,6 +95,9 @@ app.delete("/manage/orders/:orderId", deleteOrder);
 /**
  * NOTIFICATIONS MANAGEMENT
  */
+app.get("/manage/fba-inventory", getFbaInventory);
+app.post("/manage/fba-inventory/save", saveFbaInventory);
+app.post("/manage/fba-inventory/retry", retryFbaNotification);
 app.get("/manage/notifications/schemas", getNotificationSchemas);
 app.post("/manage/notifications/send", sendNotification);
 app.get("/manage/sqs-test/config", getSqsTestConfig);

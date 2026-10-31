@@ -1064,3 +1064,15 @@ body {
 #tab-panel-fulfillment-flow p { margin: 12px 0; line-height: 1.6; }
 #fulfillment-flow-form { margin-top: 24px; }
 #flow-status { font-weight: 600; }
+
+.fba-table-scroll { overflow-x: auto; }
+.tab-bar { overflow-x: auto; }
+#tab-panel-fba-inventory .content-wrapper { max-width: 1200px; min-width: 0; }
+#tab-panel-fba-inventory p { margin: 12px 0; overflow-wrap: anywhere; }
+.fba-seller { min-width: 0; }
+.fba-table { width: 100%; border-collapse: collapse; margin: 16px 0 28px; text-align: left; }
+.fba-table td, .fba-table th { padding: 12px; border-bottom: 1px solid #ddd; white-space: pre-line; }
+.fba-table input { width: 110px; padding: 8px; }
+.fba-table small { display: block; }
+.fba-notification { margin: 12px 0; }
+.fba-notification pre { max-height: 360px; overflow: auto; }

@@ -8,7 +8,7 @@ const inventoryPaginator = new Paginator({ defaultPageSize: 50, maxPageSize: 50 
  * Handler for FBA Inventory v1 getInventorySummaries.
  * Queries the INVENTORY namespace with SKU/date filtering, pagination, and detail toggle.
  */
-export const getInventorySummariesHandler: OperationHandler = async (validationResult) => {
+export const getInventorySummariesHandler: OperationHandler = async (validationResult, request) => {
   const qp = validationResult.queryParams;
 
   // Extract query params
@@ -49,7 +49,23 @@ export const getInventorySummariesHandler: OperationHandler = async (validationR
   }
 
   // Apply filter
-  const filteredItems = allItems.filter(filterPredicate);
+  const requestedSeller = request?.header?.("x-sandbox-seller-id");
+  const listingOwners = Context.instance.engine.find(Api.LISTINGS, {}).filter(l => l.sku && l.sellerId);
+  const owners = [...new Set([...allItems.map(i => i.sellerId), ...listingOwners.map(l => l.sellerId)].filter(Boolean))];
+  if (!requestedSeller && owners.length > 1) {
+    return { ...validationResult, statusCode: 400, data: { body: { errors: [{ code: "InvalidInput", message: "Multiple sellers exist; provide x-sandbox-seller-id to select inventory." }] } } };
+  }
+  const selectedSeller = requestedSeller ?? owners[0];
+  const filteredItems = allItems.filter(filterPredicate).filter(item => {
+    if (item.marketplaceId && item.marketplaceId !== granularityId) return false;
+    if (item.sellerId) return !selectedSeller || item.sellerId === selectedSeller;
+    // Legacy stock must not bypass the same ownership checks as the editor.
+    const listings = Context.instance.engine.find(Api.LISTINGS, { sku: item.sellerSku });
+    const matches = listings.filter(l => l.sku === item.sellerSku);
+    if (matches.length > 1) return false;
+    if (matches.length === 1) return (!selectedSeller || matches[0].sellerId === selectedSeller) && matches[0].marketplaceId === granularityId;
+    return !selectedSeller; // historical standalone inventory without listings
+  });
 
   // Apply details toggle: strip inventoryDetails unless details was requested.
   // The OpenAPI schema types `details` as boolean, so schema validation hands us a
@@ -57,6 +73,7 @@ export const getInventorySummariesHandler: OperationHandler = async (validationR
   const wantsDetails = details === true || details === "true";
   const items = filteredItems.map((item) => {
     const copy = { ...item };
+    delete copy.sellerId; delete copy.marketplaceId; delete copy.sku; delete copy._key;
     if (!wantsDetails) {
       delete copy.inventoryDetails;
     }

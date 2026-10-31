@@ -8,6 +8,7 @@ import { CURRENT_MODE } from "../registry/operationRegistry.js";
 // --- Supported Notification Types Allowlist ---
 
 export const SUPPORTED_NOTIFICATION_TYPES: Record<string, { payloadVersions: string[]; supportedModes: string[] }> = {
+  FBA_INVENTORY_AVAILABILITY_CHANGES: { payloadVersions: ["1.0"], supportedModes: ["Seller"] },
   ORDER_CHANGE: { payloadVersions: ["1.0"], supportedModes: ["Seller"] },
 };
 

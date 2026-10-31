@@ -12,6 +12,7 @@
  *    half of each relationship is recorded on the listing at the other end.
  */
 import { Api, Context } from "../database/Context.js";
+import { inventoryForListing } from "../service/fbaInventoryStore.js";
 import { buildEntityKey } from "../database/types.js";
 
 /**
@@ -437,8 +438,8 @@ function fbaChannels(attributes: Record<string, unknown>): string[] {
 }
 
 /** Fulfillable FBA quantity for this SKU, held in the inventory partition. */
-function fbaQuantity(sku: string): number {
-  const fba = Context.instance.engine.get(Api.INVENTORY, sku);
+function fbaQuantity(doc: ListingDoc): number {
+  const fba = inventoryForListing(doc);
   return typeof fba?.fulfillableQuantity === "number" ? fba.fulfillableQuantity : 0;
 }
 
@@ -464,7 +465,7 @@ function deriveFulfillmentAvailability(doc: ListingDoc): FulfillmentAvailability
   const asMfnEntries = () => doc.mfnAvailability.map((e) => ({ ...e }));
 
   if (fba.length === 0) return asMfnEntries();
-  if (fbaQuantity(doc.sku) > 0) return asFbaEntries();
+  if (fbaQuantity(doc) > 0) return asFbaEntries();
   return mfnQuantity(doc) > 0 ? asMfnEntries() : asFbaEntries();
 }
 
@@ -473,7 +474,7 @@ function deriveFulfillmentAvailability(doc: ListingDoc): FulfillmentAvailability
  * channel can fulfil, so stock in either keeps the listing buyable.
  */
 function totalAvailableQuantity(doc: ListingDoc): number {
-  return (fbaChannels(doc.attributes).length > 0 ? fbaQuantity(doc.sku) : 0) + mfnQuantity(doc);
+  return (fbaChannels(doc.attributes).length > 0 ? fbaQuantity(doc) : 0) + mfnQuantity(doc);
 }
 
 /** True when any channel declares always-available inventory (never depletes). */
