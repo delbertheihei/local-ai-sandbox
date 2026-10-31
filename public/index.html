@@ -79,6 +79,7 @@
         Notifications
       </button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-sqs-test" id="tab-sqs-test">SQS Test</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-fulfillment-flow" id="tab-fulfillment-flow">订单状态轮转</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-data-viewer" id="tab-data-viewer">
         <svg
           width="16"
@@ -614,6 +615,34 @@
         </div>
       </div>
 
+      <div class="tab-panel" id="tab-panel-fulfillment-flow" role="tabpanel" aria-labelledby="tab-fulfillment-flow">
+        <div class="content-wrapper">
+          <h2 class="hero-title">订单状态轮转</h2>
+          <p>使用 Amazon sandbox 轮转订单，回查并存储到 DB，向服务配置的 SQS 队列发送 1.0 版本通知。</p>
+          <p>履约：Received → Planning → Processing → Complete，完成后补发 Shipment 通知。取消：Received / Planning → Cancelled。</p>
+          <form id="fulfillment-flow-form">
+            <div class="order-form-row">
+              <div class="order-form-field">
+                <label for="flow-token">accessToken *</label>
+                <input id="flow-token" type="password" required autocomplete="off" spellcheck="false" placeholder="Paste x-amz-access-token" />
+              </div>
+              <div class="order-form-field">
+                <label for="flow-order-id">sellerFulfillmentOrderId *</label>
+                <input id="flow-order-id" type="text" maxlength="40" required placeholder="TTS0000100001" />
+              </div>
+              <div class="order-form-field">
+                <label for="flow-type">轮转流程</label>
+                <select id="flow-type"><option value="fulfill">履约流程</option><option value="cancel">取消流程</option></select>
+              </div>
+            </div>
+            <p>首次立即轮转，后续状态间隔 30 秒。关闭或刷新页面将停止后续步骤。通知使用服务配置的 Seller ID，SubscriptionId 为手动测试标识。</p>
+            <button type="submit" class="btn btn-primary" id="flow-start">启动轮转</button>
+          </form>
+          <p id="flow-status" role="status" aria-live="polite">尚未启动。</p>
+          <div id="flow-results" aria-label="状态轮转和 SQS 消息记录"></div>
+        </div>
+      </div>
+
       <!-- Tab Panel: Data Viewer -->
       <div class="tab-panel" id="tab-panel-data-viewer" role="tabpanel" aria-labelledby="tab-data-viewer">
         <div class="content-wrapper">
@@ -653,5 +682,6 @@
     <script src="/app.js"></script>
     <script src="/fulfillment-outbound.js"></script>
     <script src="/sqs-test.js"></script>
+    <script src="/fulfillment-flow.js"></script>
   </body>
 </html>

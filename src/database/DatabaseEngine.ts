@@ -18,8 +18,10 @@ export class DatabaseEngine {
   private db: Loki;
   private collections: Map<string, Collection<DocumentRecord>>;
   private domains: Set<string>;
+  private persistent: boolean;
 
   constructor(config: DatabaseEngineConfig) {
+    this.persistent = config.mode === "persistent";
     this.collections = new Map();
     this.domains = new Set();
 
@@ -51,6 +53,17 @@ export class DatabaseEngine {
       this.collections.set(domain, collection);
     }
   };
+
+  /** Wait for the current snapshot to reach disk before external notifications. */
+  persist(): Promise<void> {
+    if (!this.persistent) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      this.db.saveDatabase((error: unknown) => {
+        if (error) reject(error instanceof Error ? error : new Error("Database persistence failed", { cause: error }));
+        else resolve();
+      });
+    });
+  }
 
   /**
    * Get a typed collection by domain name.
