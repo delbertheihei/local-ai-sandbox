@@ -1,0 +1,7 @@
+/Dockerfile text eol=lf
+/.dockerignore text eol=lf
+/deployment/docker/*.sh text eol=lf
+/deployment/docker/*.yaml text eol=lf
+/deployment/docker/*.example text eol=lf
+/deployment/docker/nginx/*.template text eol=lf
+/deployment/docker/nginx/*.example text eol=lf

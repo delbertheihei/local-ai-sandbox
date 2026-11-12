@@ -1,0 +1,58 @@
+name: sp-api-sandbox
+
+services:
+  app:
+    image: ${APP_IMAGE:-local-ai-sandbox:local}
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file: app.env
+    environment:
+      NODE_ENV: production
+      PORT: "9001"
+      DB_MODE: persistent
+      DB_FILE_PATH: /app/data/sandbox.db
+      REQUEST_LOG_FILE: /app/logs/requests.jsonl
+      REQUEST_LOG_REDACT_SENSITIVE: "true"
+    volumes:
+      - ./state/data:/app/data
+      - ./state/logs:/app/logs
+    expose:
+      - "9001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    stop_grace_period: 30s
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env}
+      NGINX_ENVSUBST_FILTER: ^APP_DOMAIN$
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/access.conf:/etc/nginx/sandbox-access.conf:ro
+      - ./state/letsencrypt:/etc/letsencrypt:ro
+      - ./state/acme:/var/www/certbot:ro
+    logging: *logging
+
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["tools"]
+    volumes:
+      - ./state/letsencrypt:/etc/letsencrypt
+      - ./state/acme:/var/www/certbot
