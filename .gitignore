@@ -155,3 +155,10 @@ logs/
 
 .env
 data/
+
+# Docker deployment runtime configuration, certificates and backups
+deployment/docker/app.env
+deployment/docker/state/
+deployment/docker/backups/
+deployment/docker/nginx/templates/
+deployment/docker/nginx/access.conf

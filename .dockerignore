@@ -1,0 +1,15 @@
+.git
+.codegraph
+node_modules
+dist
+**/.env
+**/.env.*
+**/app.env
+data
+logs
+deployment/docker/state
+deployment/docker/backups
+deployment/docker/nginx/templates
+docs
+test
+*.log

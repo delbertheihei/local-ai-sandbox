@@ -250,6 +250,12 @@ See the full, step-by-step guide with code examples in
 
 ## Deployment
 
+### Docker Compose + Nginx + Certbot
+
+单机线上部署请参阅 **[Docker Compose 中文部署指南](deployment/docker/README.md)**，包含 Docker 安装、配置、镜像构建、免费证书首次签发及自动续期、发布回滚、备份恢复和验收命令。部署配置位于 `deployment/docker/`，与现有本地 `.env` 分离。
+
+### AWS Elastic Beanstalk
+
 A CloudFormation template is provided in `deployment/cloudformation-template.yml` for deploying to AWS Elastic Beanstalk on Node.js 24 / Amazon Linux 2023.
 
 Watch the following video on YouTube for step-by-step instructions on how to install Sample AI Sandbox for SP-API on AWS:
