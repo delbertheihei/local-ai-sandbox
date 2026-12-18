@@ -16,6 +16,7 @@
   let loaded = false;
   let sending = false;
   let stopRequested = false;
+  let previousDefaults = {};
 
   const values = () => ({ sellerId: seller.value.trim(), marketplaceId: marketplace.value.trim() });
   async function post(path, body) {
@@ -28,17 +29,18 @@
     return data;
   }
   async function loadConfig() {
-    if (loaded) return;
+    if (loaded || sending) return;
     try {
       const response = await fetch("/manage/sqs-test/config");
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      if (!queue.value) queue.value = data.queueUrl || "";
-      if (!seller.value) seller.value = data.sellerId || "";
-      if (!marketplace.value) marketplace.value = data.marketplaceId || "";
+      if (!queue.value || queue.value === previousDefaults.queueUrl) queue.value = data.queueUrl || "";
+      if (!seller.value || seller.value === previousDefaults.sellerId) seller.value = data.sellerId || "";
+      if (!marketplace.value || marketplace.value === previousDefaults.marketplaceId) marketplace.value = data.marketplaceId || "";
+      previousDefaults = data;
       configured = data.credentialsConfigured;
       sendButton.disabled = !configured;
-      configStatus.textContent = configured ? "Server AWS credentials are configured. Region is detected from the Queue URL." : "Set AWS_SQS_ACCESS_KEY_ID and AWS_SQS_SECRET_ACCESS_KEY on the server, then restart it. Preview is available without credentials.";
+      configStatus.textContent = configured ? "Server AWS credentials are configured. Region is detected from the Queue URL." : "Configure AWS_SQS_ACCESS_KEY_ID and AWS_SQS_SECRET_ACCESS_KEY in Settings. Preview is available without credentials.";
       loaded = true;
     } catch (error) {
       configStatus.textContent = `Unable to load SQS configuration: ${error.message}. Reopen this tab to retry.`;
@@ -105,4 +107,5 @@
     }
   });
   document.getElementById("tab-sqs-test").addEventListener("click", loadConfig);
+  document.addEventListener("settings-saved", () => { loaded = false; });
 })();

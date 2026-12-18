@@ -98,6 +98,7 @@
         </svg>
         Data Viewer
       </button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab-panel-settings" id="tab-settings">Settings</button>
     </nav>
 
     <!-- Main Content -->
@@ -684,6 +685,22 @@
           </div>
         </div>
       </div>
+      <div class="tab-panel" id="tab-panel-settings" role="tabpanel" aria-labelledby="tab-settings">
+        <div class="content-wrapper">
+          <h2 class="hero-title">Settings</h2>
+          <p>保存后对后续请求立即生效，无需重新部署。设置随 data 目录持久化。</p>
+          <p>PORT、REGION、MODE、DB_MODE、DB_FILE_PATH 使用环境变量配置。</p>
+          <p>密钥仅显示配置状态；留空保持原值，勾选“清空”可移除当前值。</p>
+          <form id="settings-form" autocomplete="off">
+            <div id="settings-fields"></div>
+            <div class="settings-actions">
+              <button type="submit" class="btn btn-primary" id="settings-save" disabled>保存设置</button>
+              <button type="button" class="btn btn-normal" id="settings-reload">重新加载（放弃未保存修改）</button>
+            </div>
+          </form>
+          <p id="settings-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
     </main>
 
     <!-- Footer -->
@@ -696,5 +713,6 @@
     <script src="/sqs-test.js"></script>
     <script src="/fulfillment-flow.js"></script>
     <script src="/fba-inventory.js"></script>
+    <script src="/settings.js"></script>
   </body>
 </html>

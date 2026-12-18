@@ -1,3 +1,11 @@
+.settings-group { border: 1px solid #e9ebed; border-radius: 8px; margin: 20px 0; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.settings-group legend { font-weight: 700; padding: 0 8px; }
+.settings-field { min-width: 0; }
+.settings-field > label:first-child { overflow-wrap: anywhere; }
+.settings-clear { display: flex; align-items: center; gap: 4px; }
+.settings-clear input { width: auto; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
 /* Cloudscape Design Tokens */
 :root {
   --color-background-layout-main: #ffffff;

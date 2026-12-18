@@ -1,3 +1,5 @@
+import { expect, it, vi } from "vitest";
+
 const ENV_KEYS = [
   "MODEL_PROVIDER",
   "MODEL_ID",
@@ -20,7 +22,7 @@ const FAKE_AWS = {
 /** getModel() caches, so each case needs a fresh module instance. */
 async function loadModel(env: Partial<Record<(typeof ENV_KEYS)[number], string>>) {
   vi.resetModules();
-  for (const key of ENV_KEYS) delete process.env[key];
+  for (const key of ENV_KEYS) Reflect.deleteProperty(process.env, key);
   Object.assign(process.env, env);
   const { getModel } = await import("../src/modelProvider.js");
   return getModel();
@@ -29,6 +31,13 @@ async function loadModel(env: Partial<Record<(typeof ENV_KEYS)[number], string>>
 it("defaults to Bedrock", async () => {
   const model = await loadModel(FAKE_AWS);
   expect(model.getConfig().modelId).toBe("global.anthropic.claude-haiku-4-5-20251001-v1:0");
+});
+
+it("rebuilds Bedrock when its AWS credentials change", async () => {
+  const first = await loadModel(FAKE_AWS);
+  const { getModel } = await import("../src/modelProvider.js");
+  process.env.AWS_ACCESS_KEY_ID = "updated-test-key";
+  expect(getModel()).not.toBe(first);
 });
 
 it("selects the Anthropic and OpenAI providers", async () => {
@@ -50,6 +59,18 @@ it("honours MODEL_ID", async () => {
 
 it("rejects an unknown provider", async () => {
   await expect(loadModel({ MODEL_PROVIDER: "gemini" })).rejects.toThrow(/Unknown MODEL_PROVIDER/);
+});
+
+it("rebuilds the cached model when runtime configuration changes", async () => {
+  const first = await loadModel({ MODEL_PROVIDER: "openai", MODEL_API_KEY: "before" });
+  const { getModel } = await import("../src/modelProvider.js");
+  expect(getModel()).toBe(first);
+  process.env.MODEL_ID = "updated-model";
+  process.env.MODEL_API_KEY = "after";
+  const next = getModel();
+  expect(next).not.toBe(first);
+  expect(next.getConfig().modelId).toBe("updated-model");
+  expect((next as unknown as { _client: { apiKey: string } })._client.apiKey).toBe("after");
 });
 
 it("passes MODEL_API_KEY and MODEL_BASE_URL to the provider's client", async () => {

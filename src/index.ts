@@ -5,6 +5,8 @@ import { Context, Api } from "./database/Context.js";
 import { validate as validateOperationRegistry } from "./registry/operationRegistry.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { requestLogger } from "./service/requestLogger.js";
+import { settingsStore } from "./service/settings.js";
+import { getSettings, saveSettings } from "./controller/settingsController.js";
 import { getMarketplaceParticipations } from "./controller/customApiController.js";
 import { generateData } from "./controller/dataGeneratorController.js";
 import { createOrder, updateOrder, deleteOrder } from "./controller/ordersManagementController.js";
@@ -26,6 +28,7 @@ import {
 /**
  * APPLICATION SETUP
  */
+settingsStore.load();
 const app = express();
 app.use(requestLogger);
 
@@ -101,6 +104,8 @@ app.post("/manage/fba-inventory/retry", retryFbaNotification);
 app.get("/manage/notifications/schemas", getNotificationSchemas);
 app.post("/manage/notifications/send", sendNotification);
 app.get("/manage/sqs-test/config", getSqsTestConfig);
+app.get("/manage/settings", getSettings);
+app.put("/manage/settings", saveSettings);
 app.post("/manage/sqs-test/preview", previewSqsTestMessage);
 app.post("/manage/sqs-test/send", sendSqsTestMessage);
 app.post("/manage/fulfillment-flow/inspect", inspectFulfillmentFlow);
