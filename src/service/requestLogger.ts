@@ -94,17 +94,19 @@ export function requestLogger(request: Request, response: Response, next: NextFu
     if (logged) return;
     logged = true;
     const body: unknown = request.body;
+    // Settings must remain private even when general request redaction is disabled.
+    const settingsRequest = /^\/manage\/settings\/?$/i.test(request.path);
     const entry = {
       requestId,
       timestamp,
       method: request.method,
-      url: redactUrl(request.originalUrl),
+      url: settingsRequest ? request.path : redactUrl(request.originalUrl),
       path: request.path,
-      query: redact(parseQuery(request.originalUrl)),
-      headers: redact(request.path.toLowerCase().startsWith("/manage/fulfillment-flow/")
+      query: settingsRequest ? "[REDACTED]" : redact(parseQuery(request.originalUrl)),
+      headers: settingsRequest ? "[REDACTED]" : redact(request.path.toLowerCase().startsWith("/manage/fulfillment-flow/")
         ? { ...request.headers, "x-amz-access-token": "[REDACTED]" }
         : request.headers),
-      body: redact(body),
+      body: settingsRequest ? "[REDACTED]" : redact(body),
       clientIp: request.ip,
       statusCode: response.statusCode,
       responseContentType: response.getHeader("content-type"),

@@ -12,8 +12,6 @@ import type { Request } from "express";
 import { PROD_BACKEND } from "./passThroughOperations.js";
 import { ISSUE_CODE_ASIN_MISMATCH, ISSUE_CODE_UNMATCHABLE, type ListingIssue } from "./listingsItemModel.js";
 
-const PREVIEW_TIMEOUT_MS = Number(process.env.PREVIEW_TIMEOUT_MS) || 10_000;
-
 /**
  * Catalog-matching issues, dropped here: production judges them against the
  * real catalog, which knows nothing of sandbox-only ASINs, so its verdict does
@@ -47,7 +45,7 @@ export async function runValidationPreview(request: Request): Promise<PreviewOut
       method: "PUT",
       headers: { "content-type": "application/json", "x-amz-access-token": accessToken },
       body: JSON.stringify(request.body),
-      signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
+      signal: AbortSignal.timeout(Number(process.env.PREVIEW_TIMEOUT_MS) || 10_000),
     });
 
     if (!response.ok) {

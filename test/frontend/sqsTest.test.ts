@@ -22,13 +22,23 @@ function setup(send: () => Promise<unknown>) {
     if (url.endsWith("config")) return Response.json({ credentialsConfigured: true, queueUrl: "https://sqs.us-east-1.amazonaws.com/123456789012/test", sellerId: "seller", marketplaceId: "marketplace" });
     return Response.json(await send());
   });
+  const events: Record<string, () => void> = {};
   runInNewContext(readFileSync("public/sqs-test.js", "utf8"), {
-    document: { getElementById: get, createElement: control }, fetch: fetchMock, AbortSignal,
+    document: { getElementById: get, createElement: control, addEventListener: (name: string, fn: () => void) => { events[name] = fn; } }, fetch: fetchMock, AbortSignal,
   });
-  return { get, fetchMock };
+  return { get, fetchMock, events };
 }
 
 describe("SQS Test page send loop", () => {
+  it("reloads defaults and credential status after Settings changes", async () => {
+    const { get, fetchMock, events } = setup(() => Promise.resolve({}));
+    await get("tab-sqs-test").events.click();
+    fetchMock.mockResolvedValueOnce(Response.json({ credentialsConfigured: false, queueUrl: "", sellerId: "updated-seller", marketplaceId: "marketplace" }));
+    events["settings-saved"]();
+    await get("tab-sqs-test").events.click();
+    expect(get("sqs-seller-id").value).toBe("updated-seller");
+    expect(get("sqs-send-button").disabled).toBe(true);
+  });
   it("sends exactly the requested count with visible successful progress", async () => {
     let number = 0;
     const { get, fetchMock } = setup(() => Promise.resolve({ messageId: `id-${String(++number)}`, notificationId: `notification-${String(number)}`, payload: {} }));

@@ -42,20 +42,36 @@ const defaultModelIds: Record<keyof typeof providers, string> = {
 };
 
 let cached: Model | undefined;
+let cachedConfiguration = "";
 
 /**
  * Built on first use rather than at import: every provider throws when its API
  * key is missing, and the SP-API endpoints must start without one.
  */
 export function getModel(): Model {
-  if (cached) return cached;
+  const configuration = JSON.stringify([
+    process.env.MODEL_PROVIDER,
+    process.env.MODEL_ID,
+    process.env.MODEL_API_KEY,
+    process.env.MODEL_BASE_URL,
+    process.env.OPENAI_API_KEY,
+    process.env.ANTHROPIC_API_KEY,
+    process.env.AWS_REGION,
+    process.env.AWS_ACCESS_KEY_ID,
+    process.env.AWS_SECRET_ACCESS_KEY,
+    process.env.AWS_SESSION_TOKEN,
+  ]);
+  if (cached && configuration === cachedConfiguration) return cached;
 
-  const provider = process.env.MODEL_PROVIDER || "bedrock";
-  const build = providers[provider as keyof typeof providers];
+  const configuredProvider = process.env.MODEL_PROVIDER ?? "";
+  const provider = configuredProvider === "" ? "bedrock" : configuredProvider;
+  const build = (providers as Record<string, ((modelId: string) => Model) | undefined>)[provider];
   if (!build) {
     throw new Error(`Unknown MODEL_PROVIDER "${provider}". Expected one of: ${Object.keys(providers).join(", ")}.`);
   }
 
-  cached = build(process.env.MODEL_ID || defaultModelIds[provider as keyof typeof providers]);
+  const modelId = process.env.MODEL_ID ?? "";
+  cached = build(modelId === "" ? defaultModelIds[provider as keyof typeof providers] : modelId);
+  cachedConfiguration = configuration;
   return cached;
 }
